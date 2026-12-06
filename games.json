@@ -1,5 +1,13 @@
 [
   {
+    "id": "ps4jb",
+    "name": "PS4JB",
+    "description": "Jailbreak your v14.00 and v14.02 PS4",
+    "category": "Simulation",
+    "url": "games/ps4jb/index.html",
+    "thumbnail": "games/retrobowl/img/icon.jpg"
+  },
+  {
     "id": "retrobowl",
     "name": "Retro Bowl",
     "description": "Run your football team and win the game.",
