@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#09090b">
+  <meta name="description" content="CueMoo Hosting — PS4 firmware resources for 14.00 and 14.02.">
+  <title>CueMoo Hosting</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #080809;
+      --panel: rgba(18, 17, 21, .82);
+      --line: rgba(151, 135, 255, .24);
+      --muted: #aaa8b2;
+      --purple: #e66b9a;
+      --blue: #d95788;
+      --cyan: #f39ab8;
+    }
+    * { box-sizing: border-box; }
+    html { min-height: 100%; }
+    body {
+      margin: 0; min-height: 100vh; overflow-x: hidden;
+      color: #f7f7ff;
+      background:
+        radial-gradient(ellipse at 18% 12%, rgba(190, 67, 112, .18), transparent 34%),
+        radial-gradient(ellipse at 84% 76%, rgba(119, 49, 79, .13), transparent 38%),
+        #080809;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    #ambient {
+      position: fixed; inset: 0; width: 100%; height: 100%;
+      z-index: -2; pointer-events: none; opacity: .8;
+    }
+    .grid-overlay {
+      position: fixed; inset: 0; z-index: -1; pointer-events: none;
+      background-image: linear-gradient(rgba(230,107,154,.035) 1px, transparent 1px),
+                        linear-gradient(90deg, rgba(230,107,154,.035) 1px, transparent 1px);
+      background-size: 54px 54px;
+      mask-image: linear-gradient(to bottom, black, transparent 92%);
+    }
+    .topbar {
+      width: min(1100px, calc(100% - 36px)); margin: 22px auto 0;
+      min-height: 58px; padding: 0 19px; display: flex; align-items: center;
+      justify-content: space-between; gap: 16px;
+      border: 1px solid var(--line); border-radius: 17px;
+      background: rgba(12, 12, 15, .82); backdrop-filter: blur(18px);
+      box-shadow: 0 14px 50px rgba(0,0,0,.24);
+      position: relative; z-index: 2;
+    }
+    .brand-wrap { display: flex; align-items: center; gap: 11px; }
+    .brand-mark {
+      width: 30px; height: 30px; display: grid; place-items: center;
+      border-radius: 10px; color: white; font-size: 15px; font-weight: 900;
+      background: linear-gradient(135deg, #f08ab0, #d95788);
+      box-shadow: 0 0 24px rgba(230, 107, 154, .35);
+    }
+    .brand { font-size: 14px; font-weight: 850; letter-spacing: .2px; }
+    .top-status {
+      color: #bfc5e6; font-size: 10px; font-weight: 800; letter-spacing: 1.4px;
+      display: inline-flex; align-items: center; gap: 8px;
+    }
+    .status-light {
+      width: 7px; height: 7px; border-radius: 50%; background: #43d69a;
+      box-shadow: 0 0 12px #43d69a;
+    }
+    main {
+      min-height: calc(100vh - 82px); display: grid; place-items: center;
+      padding: 72px 20px 90px; position: relative;
+    }
+    .layout {
+      width: min(1000px, 100%); display: grid;
+      grid-template-columns: minmax(0, 1.1fr) minmax(280px, .8fr);
+      align-items: center; gap: clamp(28px, 6vw, 76px);
+    }
+    .intro { text-align: left; }
+    .eyebrow {
+      display: inline-flex; align-items: center; gap: 9px;
+      color: #f0a0bc; font-size: 10px; font-weight: 900;
+      letter-spacing: 2.2px; text-transform: uppercase; margin-bottom: 20px;
+    }
+    .eyebrow::before {
+      content: ""; width: 25px; height: 1px;
+      background: linear-gradient(90deg, var(--purple), var(--cyan));
+    }
+    h1 {
+      max-width: 650px; margin: 0; font-size: clamp(48px, 7vw, 82px);
+      line-height: .98; letter-spacing: -5px; font-weight: 900;
+    }
+    h1 span {
+      display: block; color: transparent;
+      background: linear-gradient(100deg, #fff 4%, #ffd8e5 42%, #e66b9a 72%, #f08ab0 100%);
+      -webkit-background-clip: text; background-clip: text;
+    }
+    .tagline {
+      max-width: 480px; margin: 22px 0 0; color: var(--muted);
+      font-size: 14px; line-height: 1.8;
+    }
+    .mini-pills { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 24px; }
+    .mini-pills span {
+      border: 1px solid rgba(230,107,154,.18); border-radius: 999px;
+      padding: 7px 11px; color: #d1cdd3; background: rgba(28,25,30,.62);
+      font-size: 10px; font-weight: 800; letter-spacing: .5px;
+    }
+    .selector {
+      border: 1px solid rgba(230,107,154,.25); border-radius: 24px;
+      padding: 24px; background: linear-gradient(145deg, rgba(20, 19, 24, .92), rgba(12, 12, 16, .92));
+      backdrop-filter: blur(20px); box-shadow: 0 25px 90px rgba(0,0,0,.38);
+      position: relative; overflow: hidden;
+    }
+    .selector::before {
+      content: ""; position: absolute; width: 190px; height: 190px; right: -95px; top: -110px;
+      border-radius: 50%; background: rgba(230, 107, 154, .16); filter: blur(3px);
+    }
+    .selector-head { position: relative; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+    .selector h2 { margin: 0; font-size: 16px; letter-spacing: -.3px; }
+    .selector-kicker { color: #a3a0aa; font-size: 9px; font-weight: 900; letter-spacing: 1.5px; }
+    .firmware-list { display: grid; gap: 11px; margin-top: 22px; position: relative; }
+    .firmware {
+      appearance: none; width: 100%; min-height: 66px; padding: 13px 15px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      text-align: left; cursor: pointer; color: #f4f3ff;
+      border: 1px solid rgba(230,107,154,.18); border-radius: 14px;
+      background: rgba(13, 13, 17, .9);
+      transition: transform .2s, border-color .2s, background .2s, box-shadow .2s;
+    }
+    .firmware:hover { transform: translateY(-2px); border-color: rgba(230,107,154,.72); }
+    .firmware.active {
+      border-color: rgba(230,107,154,.9);
+      background: linear-gradient(105deg, rgba(173, 63, 105, .28), rgba(104, 43, 70, .22));
+      box-shadow: 0 0 0 1px rgba(230,107,154,.12), 0 12px 30px rgba(145, 53, 88, .16);
+    }
+    .fw-name { display: block; font-size: 13px; font-weight: 850; }
+    .fw-sub { display: block; margin-top: 4px; color: #aaa7b0; font-size: 10px; }
+    .fw-arrow { color: #f3a0bd; font-size: 20px; }
+    .notice {
+      display: none; position: relative; margin-top: 17px; padding: 13px 14px;
+      border: 1px solid var(--line); border-radius: 13px;
+      background: rgba(8,8,10,.86); color: #d0ccd4; font-size: 11px; line-height: 1.6;
+    }
+    .notice.show { display: block; animation: reveal .25s ease-out; }
+    .notice strong { color: #fff; }
+    .notice code { color: #ffc4d8; }
+    footer {
+      position: absolute; bottom: 18px; left: 0; right: 0;
+      text-align: center; color: #777e9f; font-size: 10px; letter-spacing: .4px;
+    }
+    footer b { color: #f08ab0; }
+    @keyframes reveal { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+    @media (max-width: 760px) {
+      .layout { grid-template-columns: 1fr; max-width: 560px; gap: 34px; }
+      .intro { text-align: center; }
+      .eyebrow { justify-content: center; }
+      .tagline { margin-left: auto; margin-right: auto; }
+      .mini-pills { justify-content: center; }
+      h1 { letter-spacing: -3px; }
+      main { padding-top: 58px; }
+    }
+    @media (max-width: 480px) {
+      .topbar { width: calc(100% - 26px); margin-top: 13px; }
+      .top-status { font-size: 8px; letter-spacing: .8px; }
+      .selector { padding: 19px; border-radius: 19px; }
+      h1 { font-size: 49px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation: none !important; transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="ambient" aria-hidden="true"></canvas>
+  <div class="grid-overlay" aria-hidden="true"></div>
+  <header class="topbar">
+    <div class="brand-wrap"><span class="brand-mark" aria-hidden="true">C</span><span class="brand">CueMoo</span></div>
+    <div class="top-status"><span class="status-light" aria-hidden="true"></span> HOST INTERFACE</div>
+  </header>
+  <main>
+    <div class="layout">
+      <section class="intro" aria-labelledby="title">
+        <div class="eyebrow">Console environment</div>
+        <h1 id="title">Your console.<span>Your control.</span></h1>
+        <p class="tagline">A custom CueMoo landing page for your PS4 firmware host shortcuts. Choose a firmware profile to continue.</p>
+        <div class="mini-pills"><span>CUEMOO HOSTING</span><span>PS4 · 14.xx</span><span>COMMUNITY BUILD</span></div>
+      </section>
+      <section class="selector" aria-label="Firmware selector">
+        <div class="selector-head">
+          <div><div class="selector-kicker">QUICK LAUNCH</div><h2>Select firmware</h2></div>
+          <div class="selector-kicker">01 / 02</div>
+        </div>
+        <div class="firmware-list" aria-label="Firmware selection">
+          <button class="firmware active" type="button" data-firmware="14.00">
+            <span><span class="fw-name">Firmware 14.00</span><span class="fw-sub">Open configured host</span></span><span class="fw-arrow" aria-hidden="true">↗</span>
+          </button>
+          <button class="firmware" type="button" data-firmware="14.02">
+            <span><span class="fw-name">Firmware 14.02</span><span class="fw-sub">Open configured host</span></span><span class="fw-arrow" aria-hidden="true">↗</span>
+          </button>
+        </div>
+        <div class="notice show" id="notice" role="status" aria-live="polite"><strong>14.00 selected.</strong> Add your verified host URL in the configuration before using this as a launcher.</div>
+      </section>
+    </div>
+    <footer>Designed for <b>CueMoo</b> · Independent interface</footer>
+  </main>
+  <script>
+    // Add your own verified host URLs here.
+    const HOST_URLS = { "14.00": "", "14.02": "" };
+    const buttons = document.querySelectorAll(".firmware");
+    const notice = document.getElementById("notice");
+    buttons.forEach(button => button.addEventListener("click", () => {
+      const firmware = button.dataset.firmware;
+      buttons.forEach(item => item.classList.toggle("active", item === button));
+      if (HOST_URLS[firmware]) {
+        notice.innerHTML = `<strong>${firmware} selected.</strong> Opening the configured host in a new tab.`;
+        notice.classList.add("show");
+        window.open(HOST_URLS[firmware], "_blank", "noopener,noreferrer");
+      } else {
+        notice.innerHTML = `<strong>${firmware} selected.</strong> No host URL is configured yet. Add your verified ${firmware} host URL in <code>HOST_URLS</code> near the bottom of <code>index.html</code>.`;
+        notice.classList.add("show");
+      }
+    }));
+
+    // Lightweight animated starfield; pauses when the tab is hidden and
+    // respects reduced-motion preferences.
+    (() => {
+      const canvas = document.getElementById("ambient");
+      const ctx = canvas.getContext("2d");
+      const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      let width = 0, height = 0, particles = [], frame = 0;
+      const resize = () => {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        width = window.innerWidth; height = window.innerHeight;
+        canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        const count = Math.min(90, Math.max(28, Math.floor(width * height / 16000)));
+        particles = Array.from({length: count}, () => ({
+          x: Math.random() * width, y: Math.random() * height,
+          r: Math.random() * 1.6 + .35, speed: Math.random() * .22 + .06,
+          phase: Math.random() * Math.PI * 2
+        }));
+        draw(0);
+      };
+      const draw = (time) => {
+        ctx.clearRect(0, 0, width, height);
+        for (const p of particles) {
+          const pulse = .35 + (Math.sin(time * .0007 + p.phase) + 1) * .25;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(245, 151, 183, ${pulse})`; ctx.fill();
+          if (!reduceMotion) p.y -= p.speed;
+          if (p.y < -4) { p.y = height + 4; p.x = Math.random() * width; }
+        }
+        if (!reduceMotion && !document.hidden) frame = requestAnimationFrame(draw);
+      };
+      resize();
+      if (!reduceMotion) frame = requestAnimationFrame(draw);
+      window.addEventListener("resize", resize, {passive: true});
+      document.addEventListener("visibilitychange", () => {
+        if (document.hidden) cancelAnimationFrame(frame);
+        else if (!reduceMotion) frame = requestAnimationFrame(draw);
+      });
+    })();
+  </script>
+</body>
+</html>
